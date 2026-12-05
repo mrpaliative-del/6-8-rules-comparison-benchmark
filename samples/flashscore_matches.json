@@ -1,0 +1,45 @@
+{
+  "matches": [
+    {
+      "matchId": "sample-finished-001",
+      "sport": "football",
+      "country": "England",
+      "competition": "Sample League",
+      "season": "2026/27",
+      "round": "Round 1",
+      "homeTeam": "Alpha FC",
+      "awayTeam": "Beta FC",
+      "homeTeamId": "alpha",
+      "awayTeamId": "beta",
+      "homeScore": 2,
+      "awayScore": 1,
+      "status": "finished",
+      "startTime": "2026-08-01T15:00:00Z",
+      "statistics": {
+        "total_shots": {
+          "home": 14,
+          "away": 8
+        }
+      },
+      "source": "flashscore",
+      "sourceUrl": "https://www.flashscore.com/"
+    },
+    {
+      "matchId": "sample-upcoming-001",
+      "sport": "football",
+      "country": "England",
+      "competition": "Sample League",
+      "season": "2026/27",
+      "round": "Round 2",
+      "homeTeam": "Gamma FC",
+      "awayTeam": "Delta FC",
+      "homeTeamId": "gamma",
+      "awayTeamId": "delta",
+      "homeScore": null,
+      "awayScore": null,
+      "status": "scheduled",
+      "startTime": "2026-08-08T15:00:00Z",
+      "source": "flashscore"
+    }
+  ]
+}

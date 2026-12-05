@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6–8 Benchmark Matches</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 14px; }
+    .wrap { max-width: 720px; margin: auto; }
+    h1 { font-size: 1.15rem; margin: 0 0 10px; }
+    textarea.input-box { width: 100%; height: 150px; box-sizing: border-box; background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-size: 14px; }
+    .bar { display: flex; gap: 8px; margin-top: 10px; }
+    button { flex: 1; padding: 12px; border: 0; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; background: #22c55e; color: #052e16; }
+    button.secondary { flex: 0.45; background: #334155; color: #f8fafc; }
+    .status { margin: 12px 0 6px; font-size: 12px; color: #94a3b8; }
+    textarea.result-box { width: 100%; min-height: 220px; box-sizing: border-box; background: #111827; color: #86efac; border: 1px solid #22c55e; border-radius: 8px; padding: 12px; font-size: 13px; line-height: 1.55; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>6–8 Benchmark Qualifying Teams</h1>
+    <textarea id="raw" class="input-box" placeholder="Paste Flashscore slate text here..."></textarea>
+    <div class="bar">
+      <button onclick="runScan()">Find Qualifying Teams</button>
+      <button class="secondary" onclick="copyResult()">Copy Result</button>
+      <button class="secondary" onclick="clearAll()">Clear</button>
+    </div>
+    <div id="status" class="status"></div>
+    <textarea id="resultBox" class="result-box" readonly placeholder="Qualifying teams with full benchmark details will appear here ready to copy..."></textarea>
+  </div>
+
+  <script>
+    async function runScan() {
+      const raw_text = document.getElementById("raw").value;
+      const statusEl = document.getElementById("status");
+      const resultBox = document.getElementById("resultBox");
+      statusEl.textContent = "Checking 6-8 benchmark...";
+      resultBox.value = "";
+
+      const res = await fetch("/api/scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ raw_text })
+      });
+      const data = await res.json();
+      const passes = data.passes || [];
+      statusEl.textContent = `Qualifying matches: ${passes.length} (from ${data.summary?.upcoming_checked ?? 0} checked)`;
+
+      if (!passes.length) {
+        resultBox.value = "No teams met the 6-8 comparison benchmark.";
+        return;
+      }
+
+      resultBox.value = passes.map(p => {
+        const m = p.metrics || {};
+        const odds = Array.isArray(p.odds) && p.odds.length ? ` | 1X2 [${p.odds.join(" | ")}]` : "";
+        const convParts = [];
+        if (m.home_conv_pct !== null && m.home_conv_pct !== undefined) convParts.push(`HConv ${m.home_conv_pct}%`);
+        if (m.away_conv_pct !== null && m.away_conv_pct !== undefined) convParts.push(`AConv ${m.away_conv_pct}%`);
+        const convStr = convParts.length ? ` | ${convParts.join(" · ")}` : "";
+
+        return [
+          `[${p.rules_evaluated}/${p.rules_evaluated}] ${p.fixture} | ${p.league} | ${p.kickoff}${odds}`,
+          `  Form: H ${m.home_form_pct ?? "-"}% / A ${m.away_form_pct ?? "-"}% | Scored: H ${m.home_scored ?? "-"} / A ${m.away_scored ?? "-"} | Conceded: H ${m.home_conceded ?? "-"} / A ${m.away_conceded ?? "-"}${convStr}`
+        ].join("\n");
+      }).join("\n\n");
+    }
+
+    async function copyResult() {
+      const resultBox = document.getElementById("resultBox");
+      const text = resultBox.value.trim();
+      if (!text) return;
+
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (_) {
+        resultBox.select();
+        document.execCommand("copy");
+      }
+      document.getElementById("status").textContent = "Copied full qualifying details to clipboard.";
+    }
+
+    function clearAll() {
+      document.getElementById("raw").value = "";
+      document.getElementById("resultBox").value = "";
+      document.getElementById("status").textContent = "";
+    }
+  </script>
+</body>
+</html>
